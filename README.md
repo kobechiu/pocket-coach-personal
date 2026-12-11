@@ -92,6 +92,7 @@ python3 -m http.server 8000
 | `logic.js` | 重量建議、起始重量與恢復狀態的純計算規則 | 計算規則 |
 | `test/` | 自動測試（在專案資料夾執行 `node --test`） | 測試 |
 | `app.js` | 所有程式。依區塊分段，搜尋註解標題就能找到 | 見下表 |
+| `sw.js`、`manifest.webmanifest`、`icons/` | 離線使用與加到主畫面（PWA）。**改版時把 `sw.js` 的 `VERSION` 加一** | 介面 |
 
 `app.js` 的主要區塊：
 

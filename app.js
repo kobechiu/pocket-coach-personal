@@ -544,5 +544,6 @@ render();
 loadCrowd();
 loadWeek();
 setInterval(loadCrowd,5*60*1000);   // 開著網頁時每 5 分鐘重新讀一次
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});   // 離線使用（sw.js）
 window.__zj={get S(){return S},loadCrowd,loadWeek,get week(){return week},set week(v){week=v},EX,POSE,makePlan,todayPlanMs,suggest,startW,figure,drawPose,lerpPose};
 })();

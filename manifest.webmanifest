@@ -1,0 +1,15 @@
+{
+  "name": "口袋教練 Pocket Coach",
+  "short_name": "口袋教練",
+  "description": "今天練什麼、器材被占用換什麼、下次加多少",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e7eaed",
+  "theme_color": "#14181c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
