@@ -74,8 +74,6 @@ p{margin:0}
 .crowd .big{font-family:var(--f-num);font-weight:700;font-size:44px;line-height:.95}
 .crowd .lv{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;color:var(--surface)}
 .lv.low{background:var(--ok)} .lv.mid{background:var(--warn)} .lv.high{background:var(--tired)}
-.crowd svg{grid-column:1/-1;width:100%;height:auto;display:block}
-.crowd svg text{fill:var(--muted);font-size:9px;font-family:var(--f-body)}
 .crowd-meta{display:grid;gap:3px}
 .crowd-src{grid-column:1/-1;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;margin-top:4px}
 .crowd.stale .big,.crowd.stale .lv{opacity:.45}
@@ -86,6 +84,26 @@ p{margin:0}
 .crowd-err{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start}
 .crowd-err b{display:block;font-size:15px}
 .crowd-err .i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:900;color:var(--muted)}
+.week{grid-column:1/-1;min-width:0}
+.week>p{margin:8px 0 0}
+.heat{display:grid;gap:3px;font-variant-numeric:tabular-nums}
+.heat .hr{display:grid;grid-template-columns:22px repeat(32,minmax(0,1fr));gap:1.5px;align-items:center;border-radius:4px;padding:1px 0}
+.heat .hr.today{box-shadow:0 0 0 2px var(--ink)}
+.heat .d{font-size:12px;font-weight:700;color:var(--muted);text-align:center}
+.heat .hr.today .d{color:var(--ink)}
+.heat .c{display:block;height:20px;border-radius:2.5px;background:var(--rest)}
+.heat .c.closed{background:repeating-linear-gradient(45deg,var(--sunk) 0 3px,transparent 3px 6px)}
+.heat-axis{display:grid;grid-template-columns:22px repeat(32,minmax(0,1fr));gap:1.5px;margin-top:3px}
+.heat-axis span{font-size:10.5px;color:var(--muted);grid-column:span 6;text-align:left}
+.heat-legend{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.heat-legend .ramp{display:flex;gap:1.5px}
+.heat-legend .ramp i{width:14px;height:10px;border-radius:2px;display:block;background:var(--rest)}
+.heat-legend .closed-key{width:14px;height:10px;border-radius:2px;display:inline-block;background:repeating-linear-gradient(45deg,var(--sunk) 0 3px,transparent 3px 6px);border:1px solid var(--line)}
+.best{display:grid;gap:8px;background:var(--sunk);border-radius:11px;padding:11px 12px;margin-top:12px}
+.best p{margin:0;font-size:14px}
+.best .slots{display:flex;gap:7px;flex-wrap:wrap}
+.best .slots span{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:14px;font-weight:700}
+.best .slots small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
 /* 身體圖 */
 .map svg{width:100%;max-width:380px;height:auto;margin:0 auto;display:block}
 .map .mz{cursor:pointer;stroke:var(--surface);stroke-width:1;stroke-linejoin:round;opacity:.55;transition:opacity .15s}

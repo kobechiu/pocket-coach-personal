@@ -55,6 +55,6 @@
   - `data/latest.json`：最新一筆人數。
   - `data/YYYY-MM.csv`：每月的歷史紀錄（欄位 `time, venue, facility, count, capacity, status`）。
   - `data/weekly_avg.json`：每週各時段平均人數，由 #5 製作中，格式寫在 issue #5。
-- `app.js` 裡的 `NTU` 常數是寫死的舊範例資料，#3 會改成讀 `latest.json`。
+- `app.js` 的 `loadCrowd()` 讀 `latest.json`、`loadWeek()` 讀 `weekly_avg.json`，`crowdPanel()` 依讀取狀態畫卡片；`NTU` 只剩最適與上限人數。
 - 資料可能過舊或讀取失敗：要顯示「更新於幾分鐘前」，超過 30 分鐘標示可能過舊，失敗時其他功能照常運作（見 `docs/mockups/` 的四種狀態）。
 - 做統計時只用 gym-crowd `analysis/clean.py` 判定為「正常」的資料；官方開放時間：平日 8–22、週六 9–22、週日 9–18，每月第四個星期一 17:00 才開。

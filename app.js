@@ -193,8 +193,8 @@ function phase(c){return c<.14?0:c<.47?ease((c-.14)/.33):c<.62?1:c<.95?1-ease((c
     el.firstElementChild.innerHTML=drawPose(lerpPose(ps[0],ps[1],t),e.m);el.lastElementChild.textContent=t<.5?'起始':'結束'}}
   setTimeout(loop,40)})();
 
-/* ───── 台大健身中心人數：即時人數讀 gym-crowd 的 latest.json；pts 是 11/10–11/16 的散點（#5 會換成熱度圖） ───── */
-const NTU={best:80,max:161,pts:[['一',9.6,59],['一',10.4,46],['一',18.1,94],['二',1.7,0],['二',6.5,15],['二',10.2,47],['二',17.5,77],['三',7.5,20],['三',12.1,72],['三',20.6,36],['四',4.4,0],['四',9.3,126],['四',16,90],['四',23.9,3],['五',5.7,0],['五',9.8,47],['五',16.2,51],['五',23.1,3],['六',3.9,0],['六',7.5,0],['六',10.9,30],['六',18.1,18],['日',1,0],['日',9.3,40],['日',16,93]]};
+/* ───── 台大健身中心人數：即時人數讀 latest.json，每週各時段平均讀 weekly_avg.json（都來自 gym-crowd） ───── */
+const NTU={best:80,max:161};
 const CROWD_URL='https://raw.githubusercontent.com/kobechiu/gym-crowd/main/data/latest.json';
 const STALE_MIN=30;   // 超過幾分鐘沒更新算「可能過舊」
 let crowd={state:'loading'};   // loading（讀取中）／ok（成功）／error（失敗）
@@ -208,6 +208,20 @@ async function loadCrowd(){
     crowd={state:'ok',count,capacity:Number(gym.capacity)||NTU.max,updated};
   }catch(e){crowd={state:'error'}}
   const el=document.getElementById('crowd');   // 只換人數卡片，不整頁重畫，避免操作中畫面跳動
+  if(el)el.outerHTML=crowdPanel();
+}
+const WEEK_URL='https://raw.githubusercontent.com/kobechiu/gym-crowd/main/data/weekly_avg.json';
+const MIN_N=1;   // 「何時人少」只推薦至少有幾天資料的時段；目前只有約一週資料，資料多了改成 2
+let week={state:'loading'};
+async function loadWeek(){
+  try{
+    const res=await fetch(WEEK_URL,{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const j=await res.json();
+    if(!Array.isArray(j.gym)||j.gym.length!==7)throw new Error('格式不對');
+    week={state:'ok',data:j};
+  }catch(e){week={state:'error'}}
+  const el=document.getElementById('crowd');
   if(el)el.outerHTML=crowdPanel();
 }
 
@@ -288,18 +302,40 @@ function renderOnboarding(){const o=S.ob,step=o.step;
 function crowdCard(){return`<h2>台大健身中心</h2>${crowdPanel()}`}
 function crowdPanel(){
   const src=t=>`<div class="crowd-src">${t}</div>`;
-  if(crowd.state==='loading')return`<div class="panel crowd" id="crowd" aria-busy="true"><span class="skel" style="width:74px;height:44px"></span><div class="crowd-meta"><span class="skel" style="width:52px;height:20px"></span><span class="skel" style="width:160px;height:14px"></span></div>${src('讀取最新人數中…')}</div>`;
-  if(crowd.state==='error')return`<div class="panel crowd" id="crowd"><div class="crowd-err"><span class="i">!</span><div><b>暫時無法取得人數</b><span class="small muted">可能是網路不穩，其他功能照常使用，稍後會自動重試。</span></div></div>${weekDots()}</div>`;
+  if(crowd.state==='loading')return`<div class="panel crowd" id="crowd" aria-busy="true"><span class="skel" style="width:74px;height:44px"></span><div class="crowd-meta"><span class="skel" style="width:52px;height:20px"></span><span class="skel" style="width:160px;height:14px"></span></div>${weekPart()}${src('讀取最新人數中…')}</div>`;
+  if(crowd.state==='error')return`<div class="panel crowd" id="crowd"><div class="crowd-err"><span class="i">!</span><div><b>暫時無法取得人數</b><span class="small muted">可能是網路不穩，其他功能照常使用，稍後會自動重試。</span></div></div>${weekPart()}${src(srcText())}</div>`;
   const c=crowd.count,ratio=c/NTU.best,lv=ratio<.5?['low','人少']:ratio<=1?['mid','適中']:['high','擁擠'];
   const mins=Math.max(0,Math.round((Date.now()-crowd.updated)/60000)),stale=mins>STALE_MIN;
   const ago=mins<1?'剛剛更新':mins<60?`更新於 ${mins} 分鐘前`:mins<1440?`更新於 ${Math.round(mins/60)} 小時前`:`更新於 ${Math.round(mins/1440)} 天前`;
-  return`<div class="panel crowd${stale?' stale':''}" id="crowd"><div><span class="big">${c}</span> 人</div><div class="crowd-meta"><span><span class="lv ${lv[0]}">${lv[1]}</span></span><span class="small muted">最適 ${NTU.best} 人 · 上限 ${crowd.capacity} 人</span>${stale?`<span class="small stale-tip">資料可能過舊：${ago}</span>`:`<span class="small muted">${ago}</span>`}</div>${weekDots()}${src('資料來源：臺大體育室場地租借系統')}</div>`}
-function weekDots(){
-  const X=h=>12+(h-6)/(23-6)*276,Y=c=>66-c/NTU.max*58;
-  const pts=NTU.pts.filter(p=>p[1]>=6).map(p=>`<circle cx="${X(p[1]).toFixed(1)}" cy="${Y(p[2]).toFixed(1)}" r="3" fill="var(--rest)" opacity=".75"><title>週${p[0]} ${Math.floor(p[1])}點：${p[2]} 人</title></circle>`).join('');
-  const ticks=[6,9,12,15,18,21].map(h=>`<text x="${X(h)}" y="80" text-anchor="middle">${h}</text>`).join('');
-  return`<svg viewBox="0 0 300 84" role="img" aria-label="11/10–11/16 各時段觀察到的人數，共 ${NTU.pts.length} 筆"><line x1="12" x2="288" y1="${Y(NTU.best)}" y2="${Y(NTU.best)}" stroke="var(--warn)" stroke-dasharray="4 3" stroke-width="1.2"/><text x="288" y="${Y(NTU.best)-3}" text-anchor="end">最適 80</text><line x1="12" x2="288" y1="66" y2="66" stroke="var(--line)"/>${pts}${ticks}</svg>
-   <p class="small muted" style="grid-column:1/-1">點是 11/10–11/16 各時段實際收集到的人數（橫軸為幾點），之後會改成「平常幾點人最少」。</p>`}
+  return`<div class="panel crowd${stale?' stale':''}" id="crowd"><div><span class="big">${c}</span> 人</div><div class="crowd-meta"><span><span class="lv ${lv[0]}">${lv[1]}</span></span><span class="small muted">最適 ${NTU.best} 人 · 上限 ${crowd.capacity} 人</span>${stale?`<span class="small stale-tip">資料可能過舊：${ago}</span>`:`<span class="small muted">${ago}</span>`}</div>${weekPart()}${src(srcText())}</div>`}
+/* 每週各時段平均：熱度圖（星期 × 30 分鐘）＋今天接下來人少的時段 */
+const HOURS=d=>d===6?[9,18]:d===5?[9,22]:[8,22];   // 官方開放時間（0＝星期一）；推薦只挑這段時間
+function tpeNow(){const t=new Date(Date.now()+8*36e5);return{wd:(t.getUTCDay()+6)%7,min:t.getUTCHours()*60+t.getUTCMinutes()}}
+const hm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,toMin=t=>+t.slice(0,2)*60+ +t.slice(3);
+const heatLv=v=>v<20?0:v<40?1:v<60?2:v<80?3:4,HEAT_OP=[.16,.34,.54,.76,1];
+function srcText(){const r=week.state==='ok'&&week.data.range;return'資料來源：臺大體育室場地租借系統'+(r&&r.days?` · 時段平均依 ${r.from.slice(5).replace('-','/')}–${r.to.slice(5).replace('-','/')} 共 ${r.days} 天的資料`:'')}
+function quietSlots(wd,fromMin){
+  const[o,c]=HOURS(wd),slots=week.data.gym[wd].slots;
+  return slots.filter(x=>x.n>=MIN_N&&toMin(x.time)>=Math.max(o*60,fromMin)&&toMin(x.time)<c*60-30)   // 閉館前 30 分鐘清場，不推薦
+   .sort((a,b)=>a.avg-b.avg).slice(0,3).sort((a,b)=>toMin(a.time)-toMin(b.time))}
+function weekPart(){
+  if(week.state==='loading')return'<div class="week"><p class="small muted">讀取各時段平均人數中…</p></div>';
+  if(week.state==='error')return'<div class="week"><p class="small muted">暫時無法取得各時段平均人數。</p></div>';
+  const now=tpeNow();let day=now.wd,list=quietSlots(day,Math.ceil(now.min/30)*30),when='今天';
+  if(!list.length){day=(now.wd+1)%7;list=quietSlots(day,0);when='明天'}
+  const few=list.some(x=>x.n<2);
+  const best=`<div class="best"><p><b>${when}（${'一二三四五六日'[day]}）${when==='今天'?'接下來':''}人比較少的時段</b></p>${list.length?`<div class="slots">${list.map(x=>`<span>${x.time}<small>平均約 ${Math.round(x.avg)} 人</small></span>`).join('')}</div>`:'<span class="small muted">這天還沒有足夠的資料。</span>'}<span class="small muted">依過去同一個星期幾的平均人數${few?'，有些時段只有 1 天的資料，僅供參考':''}</span></div>`;
+  let rows='';
+  week.data.gym.forEach((g,d)=>{
+    const by=Object.fromEntries(g.slots.map(x=>[x.time,x]));
+    rows+=`<div class="hr${d===now.wd?' today':''}"><span class="d">${g.label}</span>`;
+    for(let m=360;m<1320;m+=30){const x=by[hm(m)];
+      rows+=x?`<i class="c" style="opacity:${HEAT_OP[heatLv(x.avg)]}" title="週${g.label} ${hm(m)} 平均 ${Math.round(x.avg)} 人（${x.n} 天）"></i>`:`<i class="c closed" title="週${g.label} ${hm(m)} 閉館或沒有資料"></i>`}
+    rows+='</div>'});
+  return`<div class="week">${best}<h2 style="margin:16px 0 8px">每週各時段平均人數</h2>
+   <div class="heat" role="img" aria-label="星期一到日、早上 6 點到晚上 10 點，每 30 分鐘的平均人數熱度圖">${rows}</div>
+   <div class="heat-axis"><i></i><span>6</span><span>9</span><span>12</span><span>15</span><span>18</span><span style="grid-column:span 2">21</span></div>
+   <div class="heat-legend"><span>人少</span><span class="ramp">${HEAT_OP.map(o=>`<i style="opacity:${o}"></i>`).join('')}</span><span>人多</span><span style="margin-left:8px"><i class="closed-key"></i> 閉館</span><span style="margin-left:auto">粗框＝今天</span></div></div>`}
 /* 肌肉圖：只畫左半邊，右半邊用鏡像（scale(-1,1)），座標以身體中線為 x=0 */
 const BODY_L=`<path d="M0 44 L-10 44 C-20 46 -29 50 -33 56 C-36 62 -32 70 -30 78 L-28 100 C-27 114 -25 124 -26 134 C-27 142 -28 148 -27 156 L0 162 Z"/>
 <path d="M-35 57 C-44 59 -48 70 -47 82 L-48 104 C-49 111 -46 115 -42 115 C-38 115 -36 110 -36 104 L-33 82 C-33 72 -33 63 -35 57 Z"/>
@@ -484,6 +520,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 if(!S.profile&&!S.obSkipped&&S.ob.step===0&&!S.ob.ans.exp)S.ob.step=-1;
 render();
 loadCrowd();
+loadWeek();
 setInterval(loadCrowd,5*60*1000);   // 開著網頁時每 5 分鐘重新讀一次
-window.__zj={get S(){return S},loadCrowd,EX,POSE,makePlan,todayPlanMs,suggest,startW,figure,drawPose,lerpPose};
+window.__zj={get S(){return S},loadCrowd,loadWeek,get week(){return week},set week(v){week=v},EX,POSE,makePlan,todayPlanMs,suggest,startW,figure,drawPose,lerpPose};
 })();
