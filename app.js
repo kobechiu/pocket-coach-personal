@@ -193,8 +193,23 @@ function phase(c){return c<.14?0:c<.47?ease((c-.14)/.33):c<.62?1:c<.95?1-ease((c
     el.firstElementChild.innerHTML=drawPose(lerpPose(ps[0],ps[1],t),e.m);el.lastElementChild.textContent=t<.5?'起始':'結束'}}
   setTimeout(loop,40)})();
 
-/* ───── 台大健身中心人數（收集程式 11/10–11/16 的實際資料） ───── */
-const NTU={best:80,max:161,latest:{t:'11/16 15:59',c:93},pts:[['一',9.6,59],['一',10.4,46],['一',18.1,94],['二',1.7,0],['二',6.5,15],['二',10.2,47],['二',17.5,77],['三',7.5,20],['三',12.1,72],['三',20.6,36],['四',4.4,0],['四',9.3,126],['四',16,90],['四',23.9,3],['五',5.7,0],['五',9.8,47],['五',16.2,51],['五',23.1,3],['六',3.9,0],['六',7.5,0],['六',10.9,30],['六',18.1,18],['日',1,0],['日',9.3,40],['日',16,93]]};
+/* ───── 台大健身中心人數：即時人數讀 gym-crowd 的 latest.json；pts 是 11/10–11/16 的散點（#5 會換成熱度圖） ───── */
+const NTU={best:80,max:161,pts:[['一',9.6,59],['一',10.4,46],['一',18.1,94],['二',1.7,0],['二',6.5,15],['二',10.2,47],['二',17.5,77],['三',7.5,20],['三',12.1,72],['三',20.6,36],['四',4.4,0],['四',9.3,126],['四',16,90],['四',23.9,3],['五',5.7,0],['五',9.8,47],['五',16.2,51],['五',23.1,3],['六',3.9,0],['六',7.5,0],['六',10.9,30],['六',18.1,18],['日',1,0],['日',9.3,40],['日',16,93]]};
+const CROWD_URL='https://raw.githubusercontent.com/kobechiu/gym-crowd/main/data/latest.json';
+const STALE_MIN=30;   // 超過幾分鐘沒更新算「可能過舊」
+let crowd={state:'loading'};   // loading（讀取中）／ok（成功）／error（失敗）
+async function loadCrowd(){
+  try{
+    const res=await fetch(CROWD_URL,{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const j=await res.json(),gym=j.venues['台大綜合體育館'].gym;
+    const count=Number(gym.count),updated=new Date(j.updated);
+    if(!Number.isFinite(count)||isNaN(updated))throw new Error('格式不對');
+    crowd={state:'ok',count,capacity:Number(gym.capacity)||NTU.max,updated};
+  }catch(e){crowd={state:'error'}}
+  const el=document.getElementById('crowd');   // 只換人數卡片，不整頁重畫，避免操作中畫面跳動
+  if(el)el.outerHTML=crowdPanel();
+}
 
 /* ───── 狀態與儲存 ───── */
 const KEY='zujian-proto-v2';
@@ -270,13 +285,21 @@ function renderOnboarding(){const o=S.ob,step=o.step;
   h+=`<div class="row">${step>0?`<button class="btn sm ghost" type="button" data-act="ob-back">← 上一題</button>`:''}</div></div>`;
   V.innerHTML=h}
 
-function crowdCard(){const L=NTU.latest,ratio=L.c/NTU.best,lv=ratio<.5?['low','人少']:ratio<=1?['mid','適中']:['high','擁擠'];
+function crowdCard(){return`<h2>台大健身中心</h2>${crowdPanel()}`}
+function crowdPanel(){
+  const src=t=>`<div class="crowd-src">${t}</div>`;
+  if(crowd.state==='loading')return`<div class="panel crowd" id="crowd" aria-busy="true"><span class="skel" style="width:74px;height:44px"></span><div class="crowd-meta"><span class="skel" style="width:52px;height:20px"></span><span class="skel" style="width:160px;height:14px"></span></div>${src('讀取最新人數中…')}</div>`;
+  if(crowd.state==='error')return`<div class="panel crowd" id="crowd"><div class="crowd-err"><span class="i">!</span><div><b>暫時無法取得人數</b><span class="small muted">可能是網路不穩，其他功能照常使用，稍後會自動重試。</span></div></div>${weekDots()}</div>`;
+  const c=crowd.count,ratio=c/NTU.best,lv=ratio<.5?['low','人少']:ratio<=1?['mid','適中']:['high','擁擠'];
+  const mins=Math.max(0,Math.round((Date.now()-crowd.updated)/60000)),stale=mins>STALE_MIN;
+  const ago=mins<1?'剛剛更新':mins<60?`更新於 ${mins} 分鐘前`:mins<1440?`更新於 ${Math.round(mins/60)} 小時前`:`更新於 ${Math.round(mins/1440)} 天前`;
+  return`<div class="panel crowd${stale?' stale':''}" id="crowd"><div><span class="big">${c}</span> 人</div><div class="crowd-meta"><span><span class="lv ${lv[0]}">${lv[1]}</span></span><span class="small muted">最適 ${NTU.best} 人 · 上限 ${crowd.capacity} 人</span>${stale?`<span class="small stale-tip">資料可能過舊：${ago}</span>`:`<span class="small muted">${ago}</span>`}</div>${weekDots()}${src('資料來源：臺大體育室場地租借系統')}</div>`}
+function weekDots(){
   const X=h=>12+(h-6)/(23-6)*276,Y=c=>66-c/NTU.max*58;
-  let pts=NTU.pts.filter(p=>p[1]>=6).map(p=>`<circle cx="${X(p[1]).toFixed(1)}" cy="${Y(p[2]).toFixed(1)}" r="3" fill="var(--rest)" opacity=".75"><title>週${p[0]} ${Math.floor(p[1])}點：${p[2]} 人</title></circle>`).join('');
+  const pts=NTU.pts.filter(p=>p[1]>=6).map(p=>`<circle cx="${X(p[1]).toFixed(1)}" cy="${Y(p[2]).toFixed(1)}" r="3" fill="var(--rest)" opacity=".75"><title>週${p[0]} ${Math.floor(p[1])}點：${p[2]} 人</title></circle>`).join('');
   const ticks=[6,9,12,15,18,21].map(h=>`<text x="${X(h)}" y="80" text-anchor="middle">${h}</text>`).join('');
-  return`<h2>台大健身中心</h2><div class="panel crowd"><div><span class="big">${L.c}</span> 人</div><div class="stack" style="gap:3px"><span><span class="lv ${lv[0]}">${lv[1]}</span></span><span class="small muted">最適 ${NTU.best} 人 · 上限 ${NTU.max} 人 · ${L.t} 的資料</span></div>
-   <svg viewBox="0 0 300 84" role="img" aria-label="上週各時段觀察到的人數，共 ${NTU.pts.length} 筆"><line x1="12" x2="288" y1="${Y(NTU.best)}" y2="${Y(NTU.best)}" stroke="var(--warn)" stroke-dasharray="4 3" stroke-width="1.2"/><text x="288" y="${Y(NTU.best)-3}" text-anchor="end">最適 80</text><line x1="12" x2="288" y1="66" y2="66" stroke="var(--line)"/>${pts}${ticks}</svg>
-   <p class="small muted" style="grid-column:1/-1">點是上週各時段實際收集到的人數（橫軸為幾點），目前只有 ${NTU.pts.length} 筆，資料累積後會改成「平常幾點人最少」。</p></div>`}
+  return`<svg viewBox="0 0 300 84" role="img" aria-label="11/10–11/16 各時段觀察到的人數，共 ${NTU.pts.length} 筆"><line x1="12" x2="288" y1="${Y(NTU.best)}" y2="${Y(NTU.best)}" stroke="var(--warn)" stroke-dasharray="4 3" stroke-width="1.2"/><text x="288" y="${Y(NTU.best)-3}" text-anchor="end">最適 80</text><line x1="12" x2="288" y1="66" y2="66" stroke="var(--line)"/>${pts}${ticks}</svg>
+   <p class="small muted" style="grid-column:1/-1">點是 11/10–11/16 各時段實際收集到的人數（橫軸為幾點），之後會改成「平常幾點人最少」。</p>`}
 /* 肌肉圖：只畫左半邊，右半邊用鏡像（scale(-1,1)），座標以身體中線為 x=0 */
 const BODY_L=`<path d="M0 44 L-10 44 C-20 46 -29 50 -33 56 C-36 62 -32 70 -30 78 L-28 100 C-27 114 -25 124 -26 134 C-27 142 -28 148 -27 156 L0 162 Z"/>
 <path d="M-35 57 C-44 59 -48 70 -47 82 L-48 104 C-49 111 -46 115 -42 115 C-38 115 -36 110 -36 104 L-33 82 C-33 72 -33 63 -35 57 Z"/>
@@ -460,5 +483,7 @@ setInterval(()=>{const m=document.getElementById('mins');if(m&&S.active)m.textCo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.active&&!wake)keepAwake()});
 if(!S.profile&&!S.obSkipped&&S.ob.step===0&&!S.ob.ans.exp)S.ob.step=-1;
 render();
-window.__zj={get S(){return S},EX,POSE,makePlan,todayPlanMs,suggest,startW,figure,drawPose,lerpPose};
+loadCrowd();
+setInterval(loadCrowd,5*60*1000);   // 開著網頁時每 5 分鐘重新讀一次
+window.__zj={get S(){return S},loadCrowd,EX,POSE,makePlan,todayPlanMs,suggest,startW,figure,drawPose,lerpPose};
 })();
