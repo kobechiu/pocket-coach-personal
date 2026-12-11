@@ -5,8 +5,9 @@ const MUS={chest:'胸',back:'背',shoulders:'肩',biceps:'二頭',triceps:'三�
 const MUS_ORDER=['chest','back','shoulders','biceps','triceps','core','quads','posterior','calves'];
 const BIG=['chest','back','quads','posterior'];
 const UPPER=['chest','back','shoulders','biceps','triceps'],LOWER=['quads','posterior','calves','core'];
-const EQ={barbell:'槓鈴',rack:'深蹲架',bench:'臥推椅',db:'啞鈴',kb:'壺鈴',cable:'纜繩機',lat:'滑輪下拉機',row:'坐姿划船機',chestpress:'胸推機',pecdeck:'蝴蝶機',smith:'史密斯機',legpress:'腿推機',legext:'腿伸屈機',legcurl:'腿彎舉機',pullup:'引體向上架',dip:'雙槓'};
-const MACHINE=['chestpress','pecdeck','lat','row','legpress','legext','legcurl'];
+const EQ={barbell:'槓鈴',rack:'深蹲架',bench:'臥推椅',db:'啞鈴',kb:'壺鈴',cable:'纜繩機',lat:'滑輪下拉機',row:'坐姿划船機',chestpress:'胸推機',pecdeck:'蝴蝶機',smith:'史密斯機',legpress:'腿推機',legext:'腿伸屈機',legcurl:'腿彎舉機',pullup:'引體向上架',dip:'雙槓',triceppress:'三頭下壓機',shoulderpress:'肩推機',backext:'坐姿背部伸展機',pronelegcurl:'趴姿彎腿機',torsorot:'腰部旋轉機'};
+const MACHINE=['chestpress','pecdeck','lat','row','legpress','legext','legcurl','triceppress','shoulderpress','backext','pronelegcurl','torsorot'];
+/* 器材清單依台大健身中心實地調查（docs/equipment-survey.md，王紹恩 12/6）：以上器材台大都有 */
 
 /* ───── 動作資料：id, 名稱, 英文, 主要肌群, 次要, 動作模式, 器材, 難度, 多關節, 加重單位, 單位, 中等程度起始重量(kg), 要點, 示意圖 ───── */
 const EX=[];
@@ -30,6 +31,7 @@ X('cablerow','纜繩坐姿划船','seated cable row','back',['biceps'],'hrow',['
 X('dbpress','啞鈴肩推','dumbbell shoulder press','shoulders',['triceps'],'vpress',['db','bench'],1,1,2,'each',8,'椅背調直，啞鈴從耳朵高度推到頭頂。');
 X('ohp','槓鈴肩推','overhead press','shoulders',['triceps','core'],'vpress',['barbell','rack'],2,1,2.5,'kg',20,'臀腹收緊，槓沿臉前推過頭頂。','ohp');
 X('smithpress','史密斯肩推','smith machine shoulder press','shoulders',['triceps'],'vpress',['smith','bench'],1,1,2.5,'kg',15,'槓落在下巴高度，不要撞到頭。');
+X('mshpress','機械式肩推','machine shoulder press','shoulders',['triceps'],'vpress',['shoulderpress'],1,1,2.5,'kg',15,'座椅調到握把與肩同高，背貼椅背往上推，頂端手肘不要鎖死。');
 X('lateral','啞鈴側平舉','dumbbell lateral raise','shoulders',[],'lateral',['db'],1,0,1,'each',4,'手肘微彎，舉到肩膀高度，慢慢放下。');
 X('cablelat','纜繩側平舉','cable lateral raise','shoulders',[],'lateral',['cable'],1,0,1.25,'kg',2.5,'站在纜繩側邊，從身體對側拉起。');
 X('facepull','臉拉','face pull','shoulders',['back'],'rear',['cable'],1,0,2.5,'kg',15,'繩子拉向眉心，手肘抬高。');
@@ -42,10 +44,12 @@ X('pushdown','纜繩下壓','triceps pushdown','triceps',[],'ext',['cable'],1,0,
 X('ohext','啞鈴過頭伸展','overhead triceps extension','triceps',[],'ext',['db'],1,0,1,'kg',8,'手肘朝前，不要往外打開。','ohext');
 X('cgbench','窄握臥推','close grip bench press','triceps',['chest'],'press',['barbell','bench'],2,1,2.5,'kg',25,'握距約與肩同寬，手肘貼近身體。','hpress');
 X('benchdip','板凳撐體','bench dip','triceps',['chest'],'press',['bench'],1,1,0,'bw',0,'肩膀不適就停，下到手肘約 90 度。','benchdip');
+X('mtripress','機械式三頭下壓','machine triceps press','triceps',['chest'],'press',['triceppress'],1,0,2.5,'kg',20,'手肘貼近身體往下壓到手臂伸直，回放時控制速度，肩膀不要聳起。','benchdip');
 X('plank','平板支撐','plank','core',[],'anti',[],1,0,0,'sec',0,'手肘在肩膀正下方，臀部不要塌。','plank');
 X('deadbug','死蟲式','dead bug','core',[],'anti',[],1,0,0,'bw',0,'下背貼地，對側手腳慢慢伸出。','deadbug');
 X('hlr','懸垂抬腿','hanging leg raise','core',[],'flex',['pullup'],2,0,0,'bw',0,'不要晃，用腹部把腿抬起。','hlr');
 X('cablecrunch','纜繩捲腹','cable crunch','core',[],'flex',['cable'],1,0,2.5,'kg',20,'跪姿，用腹部把胸口捲向骨盆。','crunch');
+X('torsorot','腰部旋轉機','torso rotation machine','core',[],'rot',['torsorot'],1,0,2.5,'kg',15,'雙膝夾緊固定下半身，用腹部慢慢轉動上半身，左右各做一樣的次數。','rot');
 X('squat','槓鈴深蹲','barbell back squat','quads',['posterior','core'],'squat',['barbell','rack'],2,1,5,'kg',30,'先調好安全槓，膝蓋跟腳尖同方向。');
 X('smithsq','史密斯深蹲','smith machine squat','quads',['posterior'],'squat',['smith'],1,1,5,'kg',30,'腳站在槓的稍前方，蹲到大腿約水平。');
 X('legpress','腿推機','leg press','quads',['posterior'],'squat',['legpress'],1,1,5,'kg',60,'下背貼緊椅背，膝蓋不要完全鎖死。','legpress');
@@ -53,10 +57,12 @@ X('goblet','高腳杯深蹲','goblet squat','quads',['posterior','core'],'squat'
 X('bss','保加利亞分腿蹲','bulgarian split squat','quads',['posterior'],'lunge',['db','bench'],2,1,2,'each',6,'後腳放椅上，重心在前腳。');
 X('legext','腿伸屈機','leg extension','quads',[],'kneeext',['legext'],1,0,2.5,'kg',25,'膝蓋對準機器轉軸，頂點停一下。');
 X('rdl','羅馬尼亞硬舉','romanian deadlift','posterior',['back'],'hinge',['barbell'],2,1,5,'kg',30,'膝微彎、髖往後推，槓貼著腿下滑。');
+X('backextm','坐姿背部伸展機','seated back extension','back',['posterior'],'hinge',['backext'],1,0,2.5,'kg',25,'骨盆固定在座椅上，用下背把靠墊往後推到身體打直，不要過度後仰。','backext');
 X('dbrdl','啞鈴羅馬尼亞硬舉','dumbbell romanian deadlift','posterior',['back'],'hinge',['db'],1,1,2,'each',10,'背打直，大腿後側有拉長感就回來。');
 X('hipthrust','槓鈴臀推','barbell hip thrust','posterior',['quads'],'thrust',['barbell','bench'],1,1,5,'kg',30,'上背靠椅，頂點夾臀，下巴微收。');
 X('smiththrust','史密斯臀推','smith machine hip thrust','posterior',[],'thrust',['smith','bench'],1,1,5,'kg',30,'槓墊放在髖部，頂點停一秒。');
 X('legcurl','腿彎舉機','leg curl','posterior',[],'kneeflex',['legcurl'],1,0,2.5,'kg',20,'髖部貼墊，慢慢放回去。');
+X('pronecurl','趴姿腿彎舉機','prone leg curl','posterior',[],'kneeflex',['pronelegcurl'],1,0,2.5,'kg',20,'膝蓋對齊機器轉軸，滾墊放在腳踝上方，勾腿時髖部不要翹起。');
 X('kbswing','壺鈴擺盪','kettlebell swing','posterior',['core'],'hinge',['kb'],1,1,4,'kg',12,'用髖部發力，手臂只是掛著。','kbswing');
 X('calfstand','站姿提踵','standing calf raise','calves',[],'calf',[],1,0,0,'bw',0,'站在階梯邊，腳跟放到最低再踮到最高。');
 X('smithcalf','史密斯提踵','smith machine calf raise','calves',[],'calf',['smith'],1,0,5,'kg',30,'腳尖踩在槓片上，頂點停一下。');
@@ -138,6 +144,10 @@ const POSE={
           {h:[50,11],l:[[50,18,50,46],[50,46,52,65,50,84],[50,21,62,26,74,24]],p:[['c',78,24,5]]}],
  thrust:[{h:[17,43],l:[[22,48,40,70],[40,70,56,60,60,84],[23,50,32,60,40,66]],p:[['r',4,47,18,4],['l',8,51,8,84],['c',40,66,5]]},
          {h:[17,43],l:[[22,48,42,52],[42,52,58,54,60,84],[23,50,33,52,42,48]],p:[['r',4,47,18,4],['l',8,51,8,84],['c',42,47,5]]}],
+ backext:[{h:[57,24],l:[[53,31,42,60],[42,60,60,60,62,84],[52,34,57,40,52,44]],p:[['r',30,60,24,4],['l',44,22,38,36]]},
+          {h:[38,22],l:[[40,29,42,60],[42,60,60,60,62,84],[41,32,46,39,41,43]],p:[['r',30,60,24,4],['l',31,24,31,40]]}],
+ rot:[{h:[44,22],l:[[44,29,46,60],[46,60,62,60,64,84],[44,32,36,38,32,34]],p:[['r',36,60,24,4],['l',30,28,30,40]]},
+      {h:[48,22],l:[[46,29,46,60],[46,60,62,60,64,84],[46,32,56,38,60,34]],p:[['r',36,60,24,4],['l',62,28,62,40]]}],
  kneeflex:[{h:[15,53],l:[[21,56,52,56],[52,56,70,56,86,56],[24,57,30,64,34,58]],p:[['r',10,60,72,4],['l',16,64,16,84],['l',76,64,76,84],['c',86,52,3.5]]},
            {h:[15,53],l:[[21,56,52,56],[52,56,70,56,76,40],[24,57,30,64,34,58]],p:[['r',10,60,72,4],['l',16,64,16,84],['l',76,64,76,84],['c',76,36,3.5]]}],
  calf:[{h:[50,11],l:[[50,18,50,46],[50,46,51,64,50,76],[50,76,58,78],[50,21,50,34,50,44]],p:[['r',46,78,18,6]]},
@@ -232,10 +242,11 @@ function sampleHistory(){const now=Date.now();const H=(d,ms,ents)=>({id:'s'+d,t:
   return[H(2,['chest','shoulders','triceps'],[['chestpress',25,[12,12,11],['ok','ok','ok']],['lateral',4,[12,12,12],['ok','ok','ok']],['pushdown',15,[12,12,12],['light','light','ok']]]),
     H(4,['back','biceps'],[['latpd',30,[12,12,12],['light','light','light']],['mrow',30,[10,9,8],['heavy','heavy','heavy']],['dbcurl',6,[12,11,10],['ok','ok','heavy']]]),
     H(6,['quads','posterior','calves'],[['legpress',60,[12,12,12],['ok','ok','ok']],['legcurl',20,[12,11,10],['ok','ok','ok']],['calfstand',0,[15,15,15],['ok','ok','ok']]])]}
-function defaults(){const gym={};for(const k in EQ)gym[k]=k!=='kb';return{tab:'today',profile:null,ob:{step:0,ans:{}},time:45,pick:false,sel:[],draft:null,active:null,summary:null,gym,history:sampleHistory()}}
+function defaults(){const gym={};for(const k in EQ)gym[k]=true;return{tab:'today',profile:null,ob:{step:0,ans:{}},time:45,pick:false,sel:[],draft:null,active:null,summary:null,gym,history:sampleHistory()}}
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.gym||!Array.isArray(S.history))S=defaults();
+for(const k in EQ)if(!(k in S.gym))S.gym[k]=true;   // 舊使用者也補上新增的器材
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const P=()=>S.profile||{exp:'none',freq:3,time:45,goal:'muscle',strength:'mid'};
 
