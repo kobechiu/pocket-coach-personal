@@ -8,6 +8,9 @@ const UPPER=['chest','back','shoulders','biceps','triceps'],LOWER=['quads','post
 const EQ={barbell:'槓鈴',rack:'深蹲架',bench:'臥推椅',db:'啞鈴',kb:'壺鈴',cable:'纜繩機',lat:'滑輪下拉機',row:'坐姿划船機',chestpress:'胸推機',pecdeck:'蝴蝶機',smith:'史密斯機',legpress:'腿推機',legext:'腿伸屈機',legcurl:'腿彎舉機',pullup:'引體向上架',dip:'雙槓',triceppress:'三頭下壓機',shoulderpress:'肩推機',backext:'坐姿背部伸展機',pronelegcurl:'趴姿彎腿機',torsorot:'腰部旋轉機'};
 const MACHINE=['chestpress','pecdeck','lat','row','legpress','legext','legcurl','triceppress','shoulderpress','backext','pronelegcurl','torsorot'];
 /* 器材清單依台大健身中心實地調查（docs/equipment-survey.md，王紹恩 12/6）：以上器材台大都有 */
+/* 台大的插銷式機器配重是磅（調查寫 12.5pd–200pd，腿推機是公斤）。內部一律存公斤，選台大時這些機器改成每格 12.5 磅、畫面顯示磅 */
+const LB_EQ=['cable','lat','pecdeck','legext','legcurl','chestpress','triceppress','shoulderpress','backext','pronelegcurl','torsorot'];
+const LB_STEP=12.5;   // 每格幾磅（還沒實地確認，確認後改這裡）
 
 /* ───── 動作資料：id, 名稱, 英文, 主要肌群, 次要, 動作模式, 器材, 難度, 多關節, 加重單位, 單位, 中等程度起始重量(kg), 要點, 示意圖 ───── */
 const EX=[];
@@ -68,6 +71,9 @@ X('calfstand','站姿提踵','standing calf raise','calves',[],'calf',[],1,0,0,'
 X('smithcalf','史密斯提踵','smith machine calf raise','calves',[],'calf',['smith'],1,0,5,'kg',30,'腳尖踩在槓片上，頂點停一下。');
 X('lpcalf','腿推機提踵','leg press calf raise','calves',[],'calf',['legpress'],1,0,5,'kg',50,'只用腳尖推，膝蓋保持微彎。','lpcalf');
 const BYID=Object.fromEntries(EX.map(e=>[e.id,e]));
+function applyLoc(){const ntu=loc()==='ntu';for(const e of EX){if(e.inc0==null)e.inc0=e.inc;
+  e.lb=ntu&&e.unit==='kg'&&e.eq.some(q=>LB_EQ.includes(q));e.inc=e.lb?LB_STEP/Logic.LB:e.inc0}}
+const showW=(e,w)=>e.lb?String(Math.round(w*Logic.LB*2)/2):fmtW(w),wTxt=Logic.wTxt;
 const GOALS={muscle:'增肌',str:'力量',fat:'減脂',health:'健康'};
 const COUNT={30:4,45:5,60:6,75:7};
 const LV={low:'低',mid:'中',high:'高'};
@@ -249,6 +255,8 @@ if(!S||!S.gym||!Array.isArray(S.history))S=defaults();
 for(const k in EQ)if(!(k in S.gym))S.gym[k]=true;   // 舊使用者也補上新增的器材
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const P=()=>S.profile||{exp:'none',freq:3,time:45,goal:'muscle',strength:'mid'};
+const loc=()=>S.loc||'ntu';   // 在哪裡練：ntu（台大健身中心）／other（其他健身房）
+applyLoc();
 
 /* ───── 計算 ───── */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -295,6 +303,7 @@ function todayPlanMs(){const p=P(),rec=recovery(),n=COUNT[S.time]||5,last=[...S.
 /* ───── 畫面 ───── */
 const V=document.getElementById('view');
 const OB=[
+ {k:'loc',q:'你在哪裡練？',sub:'選台大會套用實地調查的器材，並顯示即時人數。之後可以在「我的」修改。',opts:[['ntu','台大健身中心','機器重量用磅，和現場的配重片一樣'],['other','其他健身房','器材自己勾選，重量用公斤']]},
  {k:'exp',q:'你有重訓的經驗嗎？',opts:[['none','完全沒練過','第一次走進健身房'],['lt6','練過，但不到半年','知道一些動作，還不太會排課表'],['gt6','半年以上','想要更有系統地練']]},
  {k:'freq',q:'每週想練幾次？',sub:'剛開始練的話，一週 2–3 次就很足夠，恢復跟訓練一樣重要。',opts:[[2,'1–2 次'],[3,'3 次'],[4,'4 次以上']]},
  {k:'time',q:'每次大概有多少時間？',opts:[[30,'30 分鐘'],[45,'45 分鐘'],[60,'60 分鐘'],[75,'75 分鐘以上']]},
@@ -302,7 +311,7 @@ const OB=[
  {k:'strength',q:'你覺得自己目前的力量？',sub:'用來估算第一次的起始重量，之後會依你每組的回饋調整。',opts:[['low','低','很少運動，提重物會吃力'],['mid','中','偶爾運動'],['high','高','常運動或常做體力活']]},
  {k:'body',q:'身高和體重（選填）',sub:'體重用來微調起始重量。資料只存在這支手機。',input:true}];
 function renderOnboarding(){const o=S.ob,step=o.step;
-  if(step<0){V.innerHTML=`<div class="ob hero-copy"><h1>進健身房，不用再想要練什麼</h1><ul><li>回答 6 個問題，約 1 分鐘</li><li>依你的經驗和時間排好今天的課表，每個動作都有示意圖</li><li>器材有人在用時一鍵換動作，練完自動建議下次重量</li></ul><button class="btn primary" type="button" data-act="ob-start">開始</button><button class="btn link" type="button" data-act="ob-skip">先用預設值逛逛</button></div>`;return}
+  if(step<0){V.innerHTML=`<div class="ob hero-copy"><h1>進健身房，不用再想要練什麼</h1><ul><li>回答 7 個問題，約 1 分鐘</li><li>依你的經驗和時間排好今天的課表，每個動作都有示意圖</li><li>器材有人在用時一鍵換動作，練完自動建議下次重量</li></ul><button class="btn primary" type="button" data-act="ob-start">開始</button><button class="btn link" type="button" data-act="ob-skip">先用預設值逛逛</button></div>`;return}
   const q=OB[step],a=o.ans;
   let h=`<div class="ob"><div class="ob-prog" aria-label="第 ${step+1} 題，共 ${OB.length} 題">${OB.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h1>${q.q}</h1>${q.sub?`<p class="sub">${q.sub}</p>`:''}`;
   if(q.input)h+=`<div class="inputs"><label for="ob-h">身高（公分）<input id="ob-h" inputmode="numeric" type="number" min="100" max="230" value="${a.h||''}" placeholder="170"></label><label for="ob-w">體重（公斤）<input id="ob-w" inputmode="decimal" type="number" min="30" max="200" value="${a.bw||''}" placeholder="65"></label></div><button class="btn primary" type="button" data-act="ob-finish">完成</button><button class="btn link" type="button" data-act="ob-finish" data-skip="1">略過這題</button>`;
@@ -380,7 +389,7 @@ function renderToday(){
   if(S.summary)return renderSummary();
   if(S.active)return renderWorkout();
   const rec=recovery(),p=P(),plan=todayPlanMs();
-  let h=sampleNote()+crowdCard();
+  let h=sampleNote()+(loc()==='ntu'?crowdCard():'');
   const same=plan.ms.length===S.sel.length&&plan.ms.every(m=>S.sel.includes(m));
   h+=`<h2>今天要練哪裡</h2><div class="panel stack">
    <div class="recbox"><p><b>建議：</b>${esc(plan.why)}</p><div class="row"><div class="tags">${plan.ms.map(m=>`<span>${MUS[m]}</span>`).join('')}</div>${same?'<span class="small muted">已套用</span>':'<button class="btn sm" type="button" data-act="apply-rec">套用建議</button>'}</div></div>
@@ -411,8 +420,8 @@ function renderWorkout(){
   h+=`</div><div class="stack" style="margin-top:16px">${a.confirmEnd?`<div class="confirm"><span>還有 ${left} 組沒打勾，沒打勾的組不會存進紀錄。</span><button class="btn sm" type="button" data-act="finish" data-force="1">仍要結束</button><button class="btn sm ghost" type="button" data-act="cancel-end">繼續練</button></div>`:`<button class="btn primary" type="button" data-act="finish">結束訓練</button>`}
    ${a.confirmQuit?`<div class="confirm"><span>放棄這次訓練？已記錄的組數也會刪除。</span><button class="btn sm" type="button" data-act="quit" data-force="1">放棄</button><button class="btn sm ghost" type="button" data-act="cancel-quit">不要</button></div>`:`<button class="btn link" type="button" data-act="quit">放棄這次訓練</button>`}</div>`;
   V.innerHTML=h}
-function setRow(e,en,i,j,s){const isBw=e.unit==='bw'||e.unit==='sec',ru=e.unit==='sec'?'秒':'下',wu=e.unit==='each'?'kg／每手':'kg';
-  const w=isBw?`<div class="step bw">自身體重</div>`:`<div class="step"><button type="button" data-act="bump" data-i="${i}" data-j="${j}" data-f="w" data-d="-1" aria-label="減重量">−</button><label><input id="w-${i}-${j}" inputmode="decimal" type="number" step="0.5" min="0" data-i="${i}" data-j="${j}" data-f="w" value="${s.w==null?'':fmtW(s.w)}" placeholder="?" aria-label="第 ${j+1} 組重量"><small>${wu}</small></label><button type="button" data-act="bump" data-i="${i}" data-j="${j}" data-f="w" data-d="1" aria-label="加重量">＋</button></div>`;
+function setRow(e,en,i,j,s){const isBw=e.unit==='bw'||e.unit==='sec',ru=e.unit==='sec'?'秒':'下',wu=e.lb?'磅':e.unit==='each'?'kg／每手':'kg';
+  const w=isBw?`<div class="step bw">自身體重</div>`:`<div class="step"><button type="button" data-act="bump" data-i="${i}" data-j="${j}" data-f="w" data-d="-1" aria-label="減重量">−</button><label><input id="w-${i}-${j}" inputmode="decimal" type="number" step="0.5" min="0" data-i="${i}" data-j="${j}" data-f="w" value="${s.w==null?'':showW(e,s.w)}" placeholder="?" aria-label="第 ${j+1} 組重量"><small>${wu}</small></label><button type="button" data-act="bump" data-i="${i}" data-j="${j}" data-f="w" data-d="1" aria-label="加重量">＋</button></div>`;
   let row=`<div class="set${s.done?' isdone':''}"><span class="idx">${j+1}</span>${w}<div class="step"><button type="button" data-act="bump" data-i="${i}" data-j="${j}" data-f="r" data-d="-1" aria-label="減次數">−</button><label><input id="r-${i}-${j}" inputmode="numeric" type="number" min="0" data-i="${i}" data-j="${j}" data-f="r" value="${s.r==null?'':s.r}" aria-label="第 ${j+1} 組次數"><small>${ru}</small></label><button type="button" data-act="bump" data-i="${i}" data-j="${j}" data-f="r" data-d="1" aria-label="加次數">＋</button></div><button type="button" class="tick" data-act="tick" data-i="${i}" data-j="${j}" aria-pressed="${s.done}" aria-label="第 ${j+1} 組完成">✓</button></div>`;
   if(s.done)row+=`<div class="feel" role="group" aria-label="第 ${j+1} 組的感覺"><span>這組感覺</span>${Object.entries(FEEL).map(([k,t])=>`<button type="button" data-act="feel" data-i="${i}" data-j="${j}" data-v="${k}" aria-pressed="${s.f===k}">${t}</button>`).join('')}</div>`;
   return row}
@@ -423,14 +432,14 @@ function renderSummary(){const h=S.history.find(x=>x.id===S.summary);if(!h){S.su
   V.innerHTML=`<h2>訓練完成</h2><div class="panel stack"><div class="stats"><div class="stat"><div class="big">${dur}</div><span>分鐘</span></div><div class="stat"><div class="big">${sets}</div><span>組</span></div><div class="stat"><div class="big">${Math.round(vol).toLocaleString()}</div><span>總量 kg</span></div></div>
   <p class="small muted" style="margin:0">總量＝重量 × 次數的加總，啞鈴以單手重量計，徒手動作不計。</p></div>
   <h2>下次怎麼練</h2><div class="stack">${h.entries.map(en=>{const e=BYID[en.id],r=rx(e),sg=suggest(e,r,P().strength),best=en.sets.reduce((b,s)=>(s.w||0)*s.r>(b.w||0)*b.r?s:b,en.sets[0]);
-    return`<article class="ex"><div class="ex-head"><div><h3>${esc(e.n)}</h3><div class="rx">最佳一組 <span class="num">${e.unit==='bw'||e.unit==='sec'?best.r+(e.unit==='sec'?' 秒':' 下'):fmtW(best.w)+' kg × '+best.r}</span></div></div></div><div class="sugg${sg.cls?' '+sg.cls:''}">${esc(sg.txt)}</div></article>`}).join('')||'<p class="muted">這次沒有打勾的組。</p>'}
+    return`<article class="ex"><div class="ex-head"><div><h3>${esc(e.n)}</h3><div class="rx">最佳一組 <span class="num">${e.unit==='bw'||e.unit==='sec'?best.r+(e.unit==='sec'?' 秒':' 下'):wTxt(e,best.w)+' × '+best.r}</span></div></div></div><div class="sugg${sg.cls?' '+sg.cls:''}">${esc(sg.txt)}</div></article>`}).join('')||'<p class="muted">這次沒有打勾的組。</p>'}
   <button class="btn primary" type="button" data-act="done-summary">回到今天</button></div>`}
 
 function renderLog(){const list=[...S.history].sort((a,b)=>b.t-a.t);const wd='日一二三四五六',fm={light:'輕',heavy:'重'};
   let h=sampleNote()+`<h2>訓練紀錄 · ${list.length} 次</h2>`;
   if(!list.length)h+=`<div class="panel"><p>還沒有紀錄。到「今天」產生課表，練完按「結束訓練」就會存在這裡。</p></div>`;
   h+=`<div class="stack">`+list.map(x=>{const d=new Date(x.t);return`<article class="panel log-item"><div class="ex-head"><div><h3>${d.getMonth()+1}/${d.getDate()}（${wd[d.getDay()]}）</h3><div class="rx">${x.ms.map(m=>MUS[m]).join('、')} · ${GOALS[x.goal]||''}</div></div>${x.sample?'<span class="badge">範例</span>':''}</div>
-    ${x.entries.map(en=>{const e=BYID[en.id];if(!e)return'';return`<div class="log-ex"><span>${esc(e.n)}</span><span>${en.sets.map(s=>(e.unit==='bw'||e.unit==='sec'?s.r+(e.unit==='sec'?'s':''):fmtW(s.w)+'×'+s.r)+(fm[s.f]?'<small>·'+fm[s.f]+'</small>':'')).join('　')}</span></div>`}).join('')}</article>`}).join('')+`</div>`;
+    ${x.entries.map(en=>{const e=BYID[en.id];if(!e)return'';return`<div class="log-ex"><span>${esc(e.n)}</span><span>${en.sets.map(s=>(e.unit==='bw'||e.unit==='sec'?s.r+(e.unit==='sec'?'s':''):showW(e,s.w)+(e.lb?'磅':'')+'×'+s.r)+(fm[s.f]?'<small>·'+fm[s.f]+'</small>':'')).join('　')}</span></div>`}).join('')}</article>`}).join('')+`</div>`;
   if(list.length)h+=`<p class="small muted" style="margin-top:8px">「·輕」「·重」是你當組回報的感覺，會影響下次的重量建議。</p>`;
   V.innerHTML=h}
 
@@ -438,7 +447,8 @@ function renderMe(){const p=P(),on=Object.keys(EQ).filter(k=>S.gym[k]).length;
   const goalT=GOALS[p.goal],freqT=p.freq>=4?'4 次以上':p.freq===3?'3 次':'1–2 次';
   let h=`<h2>我的設定</h2><div class="panel stack"><dl class="kvs" style="margin:0"><div><dt>重訓經驗</dt><dd>${EXP[p.exp]}</dd></div><div><dt>每週</dt><dd>${freqT}</dd></div><div><dt>每次</dt><dd>${p.time} 分鐘</dd></div><div><dt>目標</dt><dd>${goalT}</dd></div><div><dt>力量自評</dt><dd>${LV[p.strength]}</dd></div><div><dt>身高／體重</dt><dd>${p.h?p.h+' 公分':'—'}／${p.bw?p.bw+' 公斤':'—'}</dd></div></dl>
    ${S.profile?'':'<p class="small muted">目前使用預設值。</p>'}<button class="btn" type="button" data-act="ob-redo">重新回答問卷</button></div>
-  <h2>健身房器材 · 可用 ${on}／${Object.keys(EQ).length} 項</h2><div class="notice">台大健身中心的器材清單還沒實地調查，目前是範例。關掉的器材不會出現在課表和換動作裡。</div>
+  <h2>在哪裡練</h2><div class="panel stack"><div class="seg" role="group" aria-label="在哪裡練">${[['ntu','台大健身中心'],['other','其他健身房']].map(([v,t])=>`<button type="button" data-act="loc" data-v="${v}" aria-pressed="${loc()===v}">${t}</button>`).join('')}</div><p class="small muted">${loc()==='ntu'?'首頁會顯示台大即時人數與熱度圖，機器重量用磅。':'首頁不顯示台大人數，重量都用公斤。'}</p></div>
+  <h2>健身房器材 · 可用 ${on}／${Object.keys(EQ).length} 項</h2><div class="notice">${loc()==='ntu'?'依台大健身中心實地調查（12/6），以下器材現場都有；插銷式機器的重量用磅。':'請關掉你的健身房沒有的器材。'}關掉的器材不會出現在課表和換動作裡。</div>
   <div class="panel" style="margin-top:10px">${Object.entries(EQ).map(([k,n])=>`<div class="toggle"><span>${n} <span class="small muted">· ${EX.filter(e=>e.eq.includes(k)).length} 個動作</span></span><button type="button" class="sw" data-act="eq" data-q="${k}" aria-pressed="${!!S.gym[k]}" aria-label="${n}"></button></div>`).join('')}</div>
   <h2>資料</h2><div class="panel stack">${S.confirmClear?`<div class="confirm"><span>刪除這台裝置上的所有紀錄和設定？無法復原。</span><button class="btn sm" type="button" data-act="reset" data-force="1">全部刪除</button><button class="btn sm ghost" type="button" data-act="cancel-clear">取消</button></div>`:`<button class="btn" type="button" data-act="reset">刪除全部紀錄並重新開始</button>`}</div>`;
   V.innerHTML=h}
@@ -477,17 +487,18 @@ function finishWorkout(){const a=S.active,entries=a.entries.map(en=>({id:en.id,s
   S.active=null;S.draft=null;stopRest();try{wake&&wake.release()}catch(e){}save();render();scrollTo(0,0)}
 function applyLvl(en,v){const e=BYID[en.id];en.lvl=v;en.sg=suggest(e,en.rx,v);for(const s of en.sets)if(!s.done)s.w=en.sg.w}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const d=b.dataset,act=d.act;
-  if(act==='ob-start'){S.ob={step:0,ans:{...(S.profile||{})}}}
+  if(act==='ob-start'){S.ob={step:0,ans:{...(S.profile||{}),loc:loc()}}}
   else if(act==='ob-skip'){S.obSkipped=true;S.time=45}
-  else if(act==='ob-pick'){const q=OB[S.ob.step];S.ob.ans[q.k]=isNaN(+d.v)?d.v:+d.v;S.ob.step++}
+  else if(act==='ob-pick'){const q=OB[S.ob.step];S.ob.ans[q.k]=isNaN(+d.v)?d.v:+d.v;if(q.k==='loc'){S.loc=d.v;applyLoc()}S.ob.step++}
   else if(act==='ob-back'){S.ob.step=Math.max(-1,S.ob.step-1)}
   else if(act==='ob-finish'){const a=S.ob.ans;if(!d.skip){const hv=+document.getElementById('ob-h').value,wv=+document.getElementById('ob-w').value;a.h=hv>=100&&hv<=230?hv:null;a.bw=wv>=30&&wv<=200?wv:null}
     S.profile={exp:a.exp||'none',freq:a.freq||3,time:a.time||45,goal:a.goal||'muscle',strength:a.strength||'mid',h:a.h||null,bw:a.bw||null};S.time=S.profile.time;S.ob={step:0,ans:{}};S.tab='today';S.draft=null;S.sel=[];toast('設定完成，可以產生今天的課表了');save();render();scrollTo(0,0);return}
-  else if(act==='ob-redo'){S.ob={step:0,ans:{...P()}};S.profile=null;S.obSkipped=false;save();render();scrollTo(0,0);return}
+  else if(act==='ob-redo'){S.ob={step:0,ans:{...P(),loc:loc()}};S.profile=null;S.obSkipped=false;save();render();scrollTo(0,0);return}
   else if(act==='tab'){S.tab=d.tab;save();render();scrollTo(0,0);return}
   else if(act==='apply-rec'){S.sel=[...todayPlanMs().ms];S.draft=null}
   else if(act==='clear-sel'){S.sel=[];S.draft=null}
   else if(act==='mus'){if(S.active||S.summary)return;const i=S.sel.indexOf(d.m);if(i>=0)S.sel.splice(i,1);else S.sel.push(d.m);S.draft=null}
+  else if(act==='loc'){S.loc=d.v;applyLoc();S.draft=null}
   else if(act==='set'){S[d.k]=+d.v;if(S.draft)S.draft=makePlan(S.draftMs||[])}
   else if(act==='gen'){const ms=S.sel;if(!ms.length)return;S.draftMs=ms;S.draft=makePlan(ms);save();render();const el=document.getElementById('draftHead');el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
   else if(act==='lvl'){const list=d.where==='draft'?S.draft.items:S.active.entries;applyLvl(list[+d.i],d.v)}
@@ -501,14 +512,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     closeSheet();toast('換成 '+e.n);save();render();return}
   else if(act==='unocc'){S.active.occ=S.active.occ.filter(q=>q!==d.q)}
   else if(act==='bump'){const s=S.active.entries[+d.i].sets[+d.j],e=BYID[S.active.entries[+d.i].id];
-    if(d.f==='w'){const stp=e.unit==='each'?1:(e.inc>=5?5:2.5);s.w=Math.max(0,+((s.w||0)+stp*(+d.d)).toFixed(2))}else s.r=Math.max(0,(+s.r||0)+(+d.d)*(e.unit==='sec'?5:1))}
+    if(d.f==='w'){const stp=e.lb?e.inc:e.unit==='each'?1:(e.inc>=5?5:2.5);s.w=Math.max(0,+((s.w||0)+stp*(+d.d)).toFixed(2))}else s.r=Math.max(0,(+s.r||0)+(+d.d)*(e.unit==='sec'?5:1))}
   else if(act==='tick'){const en=S.active.entries[+d.i],s=en.sets[+d.j],e=BYID[en.id];
     if(!s.done&&e.unit!=='bw'&&e.unit!=='sec'&&(s.w==null||s.w==='')){toast('先填這組的重量');const inp=document.getElementById(`w-${d.i}-${d.j}`);inp&&inp.focus();return}
     s.done=!s.done;if(s.done){const next=en.sets[+d.j+1];if(next&&!next.done&&(next.w==null||next.w===''))next.w=s.w;const allDone=S.active.entries.every(x=>x.sets.every(q=>q.done));if(!allDone)startRest(en.rx.rest);else{stopRest();toast('全部完成，可以結束訓練了')}}}
   else if(act==='feel'){const en=S.active.entries[+d.i],s=en.sets[+d.j],e=BYID[en.id],delta=FEELD[d.v]-(FEELD[s.f]||0);s.f=d.v;
     const rest2=en.sets.slice(+d.j+1).filter(q=>!q.done);
     if(delta&&rest2.length){if(e.unit==='bw'||e.unit==='sec'){for(const q of rest2)q.r=Math.max(1,(+q.r||0)+delta*(e.unit==='sec'?5:2));toast(`下一組改成 ${rest2[0].r} ${e.unit==='sec'?'秒':'下'}`)}
-      else{for(const q of rest2)q.w=+Math.max(minW(e),(+q.w||+s.w||0)+delta*e.inc).toFixed(2);toast(`下一組調整為 ${fmtW(rest2[0].w)} kg`)}}
+      else{for(const q of rest2)q.w=+Math.max(minW(e),(+q.w||+s.w||0)+delta*e.inc).toFixed(2);toast(`下一組調整為 ${wTxt(e,rest2[0].w)}`)}}
     else if(!rest2.length)toast('已記下，下次會依這個感覺調整重量')}
   else if(act==='addset'){const en=S.active.entries[+d.i],l=en.sets[en.sets.length-1]||{w:null,r:en.rx.lo};en.sets.push({w:l.w,r:l.r,done:false})}
   else if(act==='finish'){const a=S.active,left=a.entries.some(en=>en.sets.some(s=>!s.done));if(left&&!d.force){a.confirmEnd=true;render();return}finishWorkout();return}
@@ -523,7 +534,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   else if(act==='cancel-clear'){S.confirmClear=false}
   else if(act==='eq'){S.gym[d.q]=!S.gym[d.q];S.draft=null}
   save();render()});
-document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.f||!S.active)return;const s=S.active.entries[+t.dataset.i].sets[+t.dataset.j];const v=t.value===''?null:+t.value;if(t.dataset.f==='w')s.w=v;else s.r=v==null?0:Math.round(v);save()});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.f||!S.active)return;const s=S.active.entries[+t.dataset.i].sets[+t.dataset.j];const v=t.value===''?null:+t.value;if(t.dataset.f==='w'){const e=BYID[S.active.entries[+t.dataset.i].id];s.w=v!=null&&e.lb?+(v/Logic.LB).toFixed(3):v}else s.r=v==null?0:Math.round(v);save()});
 document.getElementById('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&sheetCtx)closeSheet()});
 setInterval(()=>{const m=document.getElementById('mins');if(m&&S.active)m.textContent=Math.max(0,Math.round((Date.now()-S.active.start)/6e4))},20000);

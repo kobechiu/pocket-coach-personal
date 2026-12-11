@@ -79,3 +79,20 @@ test('rx：目標「肌力」的多關節動作，次數比「增肌」少', () 
   const muscleRx = Logic.rx(press, { goal: 'muscle', exp: 'gt6' });
   assert.ok(strRx.hi < muscleRx.hi, `預期肌力上限 ${strRx.hi} < 增肌上限 ${muscleRx.hi}`);
 });
+
+test('台大磅數機器：起始重量對齊 12.5 磅一格，文字顯示磅', () => {
+  const lbPress = { ...press, inc: 12.5 / Logic.LB, lb: true };
+  const res = Logic.suggest(lbPress, defaultRx, 'mid', null, 65);
+  const lb = Math.round(res.w * Logic.LB * 2) / 2;
+  assert.strictEqual(lb % 12.5, 0);
+  assert.ok(res.txt.includes(`${lb} 磅`));
+  assert.ok(!res.txt.includes('kg'));
+});
+
+test('台大磅數機器：上次用公斤記的重量會對齊到最接近的 12.5 磅', () => {
+  const lbPress = { ...press, inc: 12.5 / Logic.LB, lb: true };
+  const last = { t: Date.now(), sets: [{ w: 25, r: 10, f: 'ok' }, { w: 25, r: 10, f: 'ok' }] };
+  const res = Logic.suggest(lbPress, defaultRx, 'mid', last, 65);
+  assert.strictEqual(Math.round(res.w * Logic.LB * 2) / 2, 50);   // 25 kg ≈ 55 磅 → 50 磅
+  assert.ok(res.txt.includes('50 磅'));
+});
