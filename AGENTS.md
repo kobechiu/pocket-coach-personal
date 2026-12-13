@@ -1,6 +1,6 @@
 # AGENTS.md
 
-給 AI 寫程式工具（Claude Code、Cursor、Codex 等）看的專案說明。人類組員請先看 README.md。
+給 AI 寫程式工具（Claude Code、Cursor、Codex 等）看的專案說明。人類組員請先看 README.md。目前進度與待辦見 `docs/進度與待辦.md`。
 
 ## 專案
 
