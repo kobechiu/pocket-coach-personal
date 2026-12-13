@@ -3,7 +3,7 @@
    - Google Fonts：同上，離線時沿用上次的字型
    - 人數資料（raw.githubusercontent.com）：不快取，直接連網路；連不上就讓網頁顯示「暫時無法取得人數」
    改版時把 VERSION 加一，舊快取會被刪掉 */
-const VERSION = 'pc-v1';
+const VERSION = 'pc-v2';
 const FILES = ['./', 'index.html', 'style.css', 'logic.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
