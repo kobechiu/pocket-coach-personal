@@ -1,6 +1,6 @@
 // 每次發布新版時遞增版本，保留同網域其他專案的快取。
 const PREFIX = 'pocket-coach:' + self.registration.scope + ':';
-const CACHE = PREFIX + 'v15';
+const CACHE = PREFIX + 'v16';
 const assets = ['index.html', 'style.css', 'logic.js', 'app.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
   .map(file => new URL(file, self.registration.scope).href);
