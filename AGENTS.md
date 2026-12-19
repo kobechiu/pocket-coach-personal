@@ -4,7 +4,7 @@
 
 ## 專案
 
-口袋教練 Pocket Coach：手機優先的重訓網頁，程式設計課期末專題（第 24 組，四人，12/21 繳交）。功能：點肌肉圖選部位並附系統建議、產生附動畫示意圖的課表、器材被占用時換動作、每組回報感覺並建議下次重量、顯示台大健身中心人數。
+口袋教練 Pocket Coach：手機優先的重訓網頁，程式設計課期末專題（第 24 組，四人，12/22 繳交）。功能：點肌肉圖選部位並附系統建議、產生附動畫示意圖的課表、器材被占用時換動作、每組回報感覺並建議下次重量、顯示台大健身中心人數。
 
 ## 技術限制（不要改變）
 
@@ -42,7 +42,7 @@
 3. 用手機寬度（375px）走一遍：問卷 → 選部位 → 產生課表 → 開始訓練 → 打勾一組並回報感覺 → 換動作 → 結束訓練 → 看紀錄。
 4. 切換深色模式再看一次。
 5. 瀏覽器 console 不能有錯誤。
-6. 有改 `index.html`、`style.css`、`app.js`、`logic.js` 時，把 `sw.js` 的 `VERSION` 加一（例如 `pc-v1` → `pc-v2`），使用者才會拿到新版。新增檔案也要加進 `sw.js` 的 `FILES`。
+6. 有改 `index.html`、`style.css`、`app.js`、`logic.js` 時，把 `sw.js` 的 `CACHE` 版本加一（例如 `v2` → `v3`），使用者才會拿到新版。新增檔案也要加進 `sw.js` 的 `assets`。
 
 ## 協作
 
@@ -52,11 +52,11 @@
 
 ## 人數資料
 
-- 來自另一個 repo `kobechiu/gym-crowd`，由 cron-job.org 每 10 分鐘觸發 GitHub Actions 收集，實際間隔約 10 分鐘。**不要在這個 repo 裡抓取場館網站**，網頁只讀 gym-crowd 產生的檔案。
+- 來自另一個 repo `kobechiu/gym-crowd`，每 10 分鐘收集一次（12/8 起台大網站擋掉 GitHub 主機，改由 Mac 收集，Mac 睡著時會中斷）。**不要在這個 repo 裡抓取場館網站**，網頁只讀 gym-crowd 產生的檔案。
 - 讀取網址用 `https://raw.githubusercontent.com/kobechiu/gym-crowd/main/data/…`，可以跨網站讀取（CORS 允許），但有約 5 分鐘快取。
   - `data/latest.json`：最新一筆人數。
   - `data/YYYY-MM.csv`：每月的歷史紀錄（欄位 `time, venue, facility, count, capacity, status`）。
-  - `data/weekly_avg.json`：每週各時段平均人數，由 #5 製作中，格式寫在 issue #5。
-- `app.js` 的 `loadCrowd()` 讀 `latest.json`、`loadWeek()` 讀 `weekly_avg.json`，`crowdPanel()` 依讀取狀態畫卡片；`NTU` 只剩最適與上限人數。
+  - `data/weekly_avg.json`：每週各時段平均人數（每格 30 分鐘），格式寫在 issue #5。
+- `app.js` 的 `loadCrowd()` 讀 `latest.json`、`loadWeekly()` 讀 `weekly_avg.json`，`crowdCard()` 與 `heatmapCard()` 依讀取狀態畫卡片；`NTU` 只用到最適人數。
 - 資料可能過舊或讀取失敗：要顯示「更新於幾分鐘前」，超過 30 分鐘標示可能過舊，失敗時其他功能照常運作（見 `docs/mockups/` 的四種狀態）。
 - 做統計時只用 gym-crowd `analysis/clean.py` 判定為「正常」的資料；官方開放時間：平日 6–22、週六 9–22、週日 9–18。

@@ -8,15 +8,16 @@ img{max-width:100%}
 :root{
   --bg:#e7eaed; --surface:#fbfcfd; --sunk:#f0f2f4; --ink:#14181c; --muted:#58626c; --line:#cdd3d9;
   --accent:#c9302a; --accent-ink:#ffffff; --ok:#2c8a57; --warn:#b98509; --tired:#c9302a; --rest:#2860bd; --body:#d5dade; --fig:#2b3238; --prop:#9aa4ad; --figline:#2b3238; --figfill:#d9dee3; --figfar:#b3bbc3; --propline:#7c8690; --plate:#3d444b;
+  --ham:#d9a066; --ham-belly:#fbefdc; --ham-ear:#f4b0c4; --blush:#f2728f; --ham-eye:#2c2c2a; --ham-mouth:#8a2a1a; --ham-bell:#5f5e5a; --drop:#6a9eff; --heart:#e8344e;
   --f-body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
   --f-num:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#101215; --surface:#191c20; --sunk:#14171a; --ink:#edf0f3; --muted:#9aa4ae; --line:#2d3339;
-  --accent:#ff5b4f; --accent-ink:#1a0806; --ok:#4cc184; --warn:#efbd3b; --tired:#ff6b60; --rest:#6a9eff; --body:#2c3238; --fig:#dfe5ea; --prop:#5f6973; --figline:#0e1013; --figfill:#c3cbd3; --figfar:#7f8a95; --propline:#3d454d; --plate:#aab3bc; color-scheme:dark}}
+  --accent:#ff5b4f; --accent-ink:#1a0806; --ok:#4cc184; --warn:#efbd3b; --tired:#ff6b60; --rest:#6a9eff; --body:#2c3238; --fig:#dfe5ea; --prop:#5f6973; --figline:#0e1013; --figfill:#c3cbd3; --figfar:#7f8a95; --propline:#3d454d; --plate:#aab3bc; --ham:#d9a066; --ham-belly:#fbefdc; --ham-ear:#f4b0c4; --blush:#f2728f; --ham-eye:#2c2c2a; --ham-mouth:#8a2a1a; --ham-bell:#aab3bc; --drop:#6a9eff; --heart:#e8344e; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#101215; --surface:#191c20; --sunk:#14171a; --ink:#edf0f3; --muted:#9aa4ae; --line:#2d3339;
-  --accent:#ff5b4f; --accent-ink:#1a0806; --ok:#4cc184; --warn:#efbd3b; --tired:#ff6b60; --rest:#6a9eff; --body:#2c3238; --fig:#dfe5ea; --prop:#5f6973; --figline:#0e1013; --figfill:#c3cbd3; --figfar:#7f8a95; --propline:#3d454d; --plate:#aab3bc; color-scheme:dark}
+  --accent:#ff5b4f; --accent-ink:#1a0806; --ok:#4cc184; --warn:#efbd3b; --tired:#ff6b60; --rest:#6a9eff; --body:#2c3238; --fig:#dfe5ea; --prop:#5f6973; --figline:#0e1013; --figfill:#c3cbd3; --figfar:#7f8a95; --propline:#3d454d; --plate:#aab3bc; --ham:#d9a066; --ham-belly:#fbefdc; --ham-ear:#f4b0c4; --blush:#f2728f; --ham-eye:#2c2c2a; --ham-mouth:#8a2a1a; --ham-bell:#aab3bc; --drop:#6a9eff; --heart:#e8344e; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-tap-highlight-color:transparent}
@@ -30,6 +31,44 @@ button{cursor:pointer}
 .brand small{display:block;font-family:var(--f-num);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px}
 .tag{color:var(--muted);font-size:13px}
 h2{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin:22px 0 8px;text-wrap:balance}
+h2.h-main{font-size:24px;font-weight:900;letter-spacing:.02em;color:var(--ink);margin:26px 0 10px}
+.coach{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}
+.coach .ms{flex:none}
+.ms{overflow:visible}
+.fun{position:relative;margin:0;font-size:15px;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 13px}
+.fun:before{content:"";position:absolute;left:-6px;top:50%;width:10px;height:10px;background:var(--surface);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.ms .mb{fill:var(--ham)} .ms .ml{fill:var(--ham-belly)} .ms .mr{fill:var(--ham-ear)} .ms .mk{fill:var(--blush)}
+.ms .mi{stroke:var(--ham-eye);fill:none;stroke-linecap:round} .ms .me{fill:var(--ham-eye)} .ms .mm{fill:var(--ham-mouth)} .ms .md{fill:var(--ham-bell)} .ms .ms-drop{fill:var(--drop)}
+.ms .mz{fill:var(--muted);font-family:var(--f-num);font-weight:700}
+.ms .mh{fill:var(--heart)}
+.ms .ma{fill:none;stroke:var(--ham);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+/* 鼠肌肌的動畫：呼吸、眨眼、揮手、zz 往上飄；系統設定「減少動態效果」時全部停止 */
+.ms .m-breath{transform-box:view-box;transform-origin:60px 112px;animation:ms-breath 3.2s ease-in-out infinite}
+.ms .m-blink{transform-box:fill-box;transform-origin:center;animation:ms-blink 4.5s infinite}
+.ms .m-wave{transform-box:view-box;transform-origin:90px 72px;animation:ms-wave 1.4s ease-in-out infinite}
+.ms .mz{animation:ms-z 2.6s ease-out infinite}
+.ms .mz2{animation-delay:1.3s}
+.ms .m-lift{animation:ms-lift 1.6s ease-in-out infinite}
+.ms .ms-drop{animation:ms-drop 2.2s ease-in infinite}
+.ms .m-flex{transform-box:view-box;transform-origin:28px 80px;animation:ms-flex 1.2s ease-in-out infinite}
+.ms .m-flex2{transform-origin:92px 80px;animation-name:ms-flex2}
+.ms .m-love .mh{transform-box:fill-box;transform-origin:center;animation:ms-love 1.1s ease-in-out infinite}
+@keyframes ms-lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes ms-drop{0%{transform:translateY(-3px);opacity:0}20%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+@keyframes ms-flex{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+@keyframes ms-flex2{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
+@keyframes ms-love{0%,60%,100%{transform:scale(1)}12%{transform:scale(1.4)}24%{transform:scale(1.05)}36%{transform:scale(1.32)}}
+@keyframes ms-breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.97)}}
+@keyframes ms-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes ms-wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
+@keyframes ms-z{0%{transform:translate(0,6px);opacity:0}30%{opacity:1}100%{transform:translate(6px,-10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ms *{animation:none!important}}
+.go-say{display:flex;align-items:center;gap:8px}
+.go-say .ms{flex:none}
+.go-say .go-tip{flex:1;min-width:0}
+.hero-copy .coach{margin:0 0 14px}
+.ob-ask{margin:0}
+.ob-ask h1.fun{font-size:20px;font-weight:900;line-height:1.35;padding:10px 14px}
 h3{font-size:17px;font-weight:700;margin:0;line-height:1.35}
 p{margin:0}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -74,59 +113,27 @@ p{margin:0}
 .crowd .big{font-family:var(--f-num);font-weight:700;font-size:44px;line-height:.95}
 .crowd .lv{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;color:var(--surface)}
 .lv.low{background:var(--ok)} .lv.mid{background:var(--warn)} .lv.high{background:var(--tired)}
-.crowd-meta{display:grid;gap:3px}
-.crowd-src{grid-column:1/-1;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;margin-top:4px}
-.crowd.stale .big,.crowd.stale .lv{opacity:.45}
-.stale-tip{color:var(--warn);font-weight:700}
-.skel{display:block;background:var(--sunk);border-radius:6px;animation:pulse 1.2s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.5}}
-@media (prefers-reduced-motion:reduce){.skel{animation:none}}
-.crowd-err{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start}
-.crowd-err b{display:block;font-size:15px}
-.crowd-err .i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:900;color:var(--muted)}
-.week{grid-column:1/-1;min-width:0}
-.week>p{margin:8px 0 0}
-.heat{display:grid;gap:3px;font-variant-numeric:tabular-nums}
-.heat .hr{display:grid;grid-template-columns:22px repeat(32,minmax(0,1fr));gap:1.5px;align-items:center;border-radius:4px;padding:1px 0}
-.heat .hr.today{box-shadow:0 0 0 2px var(--ink)}
-.heat .d{font-size:12px;font-weight:700;color:var(--muted);text-align:center}
-.heat .hr.today .d{color:var(--ink)}
-.heat .c{display:block;height:20px;border-radius:2.5px;background:var(--rest)}
-.heat .c.closed{background:repeating-linear-gradient(45deg,var(--sunk) 0 3px,transparent 3px 6px)}
-.heat-axis{display:grid;grid-template-columns:22px repeat(32,minmax(0,1fr));gap:1.5px;margin-top:3px}
-.heat-axis span{font-size:10.5px;color:var(--muted);grid-column:span 6;text-align:left}
-.heat-legend{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
-.heat-legend .ramp{display:flex;gap:1.5px}
-.heat-legend .ramp i{width:14px;height:10px;border-radius:2px;display:block;background:var(--rest)}
-.heat-legend .closed-key{width:14px;height:10px;border-radius:2px;display:inline-block;background:repeating-linear-gradient(45deg,var(--sunk) 0 3px,transparent 3px 6px);border:1px solid var(--line)}
-.best{display:grid;gap:8px;background:var(--sunk);border-radius:11px;padding:11px 12px;margin-top:12px}
-.best p{margin:0;font-size:14px}
-.best .slots{display:flex;gap:7px;flex-wrap:wrap}
-.best .slots span{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:14px;font-weight:700}
-.best .slots small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.crowd svg{grid-column:1/-1;width:100%;height:auto;display:block}
+.crowd svg text{fill:var(--muted);font-size:9px;font-family:var(--f-body)}
 /* 身體圖 */
 .map svg{width:100%;max-width:380px;height:auto;margin:0 auto;display:block}
 .map .mz{cursor:pointer;stroke:var(--surface);stroke-width:1;stroke-linejoin:round;opacity:.55;transition:opacity .15s}
 .map .mz:hover{opacity:.8}
-.map .mz.sel{stroke:var(--ink);stroke-width:2.2;opacity:1}
-.map .mz.rec{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:3 2.5;opacity:.8}
-.chip .rtag{margin-left:auto;font-size:11px;font-weight:700;border:1px dashed var(--ink);border-radius:6px;padding:0 5px;flex:none}
-.recbox{display:grid;gap:8px;background:var(--sunk);border-radius:11px;padding:11px 12px}
-.recbox p{font-size:14px}
+.map .mz.sel{fill:var(--ink);stroke:var(--surface);opacity:1}
 .map .base{fill:var(--body)}
 .map text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
 .st-ready{fill:var(--ok)} .st-mid{fill:var(--warn)} .st-fresh{fill:var(--tired)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--muted)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px;flex:none}
 .d-ready{background:var(--ok)} .d-mid{background:var(--warn)} .d-fresh{background:var(--tired)}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}
-.chip{display:flex;align-items:center;gap:7px;min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:6px 10px;text-align:left}
-.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.chip b{font-weight:700;font-size:14px}
-.chip small{display:block;color:var(--muted);font-size:11.5px;line-height:1.2}
-.chip .t{min-width:0}
-.tags{display:flex;gap:6px;flex-wrap:wrap}
-.tags span{font-size:13px;font-weight:700;border-radius:8px;padding:3px 10px;background:var(--sunk);border:1px solid var(--line)}
+.names{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.nm{display:inline-flex;align-items:center;min-height:44px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:14px;font-weight:700}
+.nm[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.nm[aria-pressed="true"] .dot{box-shadow:0 0 0 1.5px var(--surface)}
+.d-sel{background:var(--ink)}
+.why-rec{font-size:14px;color:var(--muted)}
+.why-rec summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:4px}
+.why-rec p{margin:4px 0 0}
 /* 課表卡片 */
 .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:grid;gap:9px}
 .ex.done{border-color:var(--ok)}
@@ -162,6 +169,11 @@ p{margin:0}
 .eqs{display:flex;gap:5px;flex-wrap:wrap}
 .eq{font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted)}
 .eq.busy{border-color:var(--tired);color:var(--tired);text-decoration:line-through}
+.x-del{flex:none;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:none;color:var(--muted);font-size:17px;border-radius:10px}
+.x-del:hover{background:var(--sunk);color:var(--ink)}
+.free{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.free b{display:block;font-size:15px}
+.free .btn{flex:none}
 .badge{flex:none;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--sunk);color:var(--muted)}
 .cue{font-size:13px;color:var(--muted)}
 .sets{display:grid;gap:6px}
@@ -220,9 +232,296 @@ p{margin:0}
 .alt .fig{grid-row:span 3;padding:3px 4px 0}
 .alt b{font-size:16px}
 .alt .why{font-size:13px;color:var(--muted)}
+.alt.on{border-color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.alt .added{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--ok);vertical-align:2px}
 .occ{display:flex;gap:6px;flex-wrap:wrap}
 .occ button{min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--sunk);padding:4px 10px;font-size:13px;font-weight:700}
 .occ button[aria-pressed="true"]{border-color:var(--tired);color:var(--tired);background:var(--surface)}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--surface);padding:9px 14px;border-radius:10px;font-size:14px;font-weight:500;max-width:calc(100% - 32px);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+#toast.with-ms{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;font-size:16px;font-weight:700}
+#toast.with-ms .ms{flex:none}
 .foot{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.6}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* ───── 健身中心時段熱度圖 #5 ───── */
+
+/* 熱度圖整體卡片 */
+.heatmap-panel {
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.heatmap-panel h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.heatmap-panel h3:not(:first-child) {
+  margin-top: 22px;
+}
+
+/* 現在去，還是晚點去：長條圖 */
+.go-bars {
+  display: flex;
+  gap: 4px;
+  height: 92px;
+}
+
+.go-bars > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.go-bars b {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.go-bars i {
+  display: block;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--rest) 28%, var(--sunk));
+}
+
+.go-bars .now i { background: var(--muted); }
+.go-bars .now.go i { background: var(--ok); }
+.go-bars .pick i { background: var(--rest); }
+
+.go-bars span {
+  height: 18px;
+  padding-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.go-bars .now span { color: var(--ink); font-weight: 700; }
+
+/* 一句建議 */
+.go-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.go-tip span { font-size: 12.5px; color: var(--ink); }
+.go-tip.pick { background: color-mix(in srgb, var(--rest) 13%, var(--surface)); color: var(--rest); }
+.go-tip.ok { background: color-mix(in srgb, var(--ok) 13%, var(--surface)); color: var(--ok); }
+
+/* 閉館時：早上、下午、晚上各一列 */
+.go-tip.list { gap: 6px; }
+.go-tip .go-row { display: flex; align-items: baseline; gap: 10px; font-size: 15px; color: var(--rest); }
+.go-tip .go-row em { font-style: normal; font-size: 12.5px; color: var(--muted); width: 2.5em; }
+.go-tip .go-row b { font-variant-numeric: tabular-nums; }
+.go-tip .go-row small { margin-left: auto; font-size: 12.5px; color: var(--ink); }
+
+/* 閉館時取代人數的大字 */
+.crowd .big.shut {
+  font-family: var(--f-body);
+  font-size: 24px;
+}
+
+/* 熱度圖整體 */
+.heat {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 每一列代表星期幾 */
+.heat .hr {
+  display: grid;
+  grid-template-columns: 22px repeat(32, minmax(0, 1fr));
+  gap: 1.5px;
+  align-items: center;
+  border-radius: 4px;
+  padding: 2px 0;
+}
+
+/* 今天所在的列加上粗框 */
+.heat .hr.today {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+/* 左側星期文字 */
+.heat .d {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* 今天的星期文字 */
+.heat .hr.today .d {
+  color: var(--ink);
+}
+
+/* 人數等級的顏色：用 --rest 混入底色，深色模式會自動跟著變 */
+.heat .c.lv0, .heat-legend .lv0 { background: color-mix(in srgb, var(--rest) 15%, var(--sunk)) }
+.heat .c.lv1, .heat-legend .lv1 { background: color-mix(in srgb, var(--rest) 35%, var(--sunk)) }
+.heat .c.lv2, .heat-legend .lv2 { background: color-mix(in srgb, var(--rest) 55%, var(--sunk)) }
+.heat .c.lv3, .heat-legend .lv3 { background: color-mix(in srgb, var(--rest) 78%, var(--sunk)) }
+.heat .c.lv4, .heat-legend .lv4 { background: var(--rest) }
+
+/* 每一個30分鐘的小格子 */
+.heat .c {
+  display: block;
+  height: 20px;
+  border-radius: 2.5px;
+  background: var(--sunk);
+}
+
+/* 點選的格子 */
+.heat .c.sel {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* 點格子後顯示的人數 */
+.heat-info {
+  margin: 8px 0 0;
+  min-height: 1.6em;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* 1 小時一格的版本（手機用），電腦上隱藏 */
+.heat.h60,
+.heat-axis.h60 {
+  display: none;
+}
+
+.heat.h60 .hr,
+.heat-axis.h60 {
+  grid-template-columns: 18px repeat(16, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.heat-axis.h60 span {
+  grid-column: span 3;
+}
+
+/* 滑鼠移到格子時顯示外框 */
+.heat .c:hover {
+  outline: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+/* 閉館或沒有資料的格子 */
+.heat .c.closed {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--line) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+/* 下方時間軸 */
+.heat-axis {
+  display: grid;
+  grid-template-columns: 22px repeat(32, minmax(0, 1fr));
+  gap: 1.5px;
+  margin-top: 5px;
+}
+
+.heat-axis span {
+  font-size: 10.5px;
+  color: var(--muted);
+  grid-column: span 6;
+  text-align: left;
+}
+
+/* 熱度圖圖例 */
+.heat-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+/* 顏色漸層圖例 */
+.heat-legend .ramp {
+  display: flex;
+  gap: 2px;
+}
+
+.heat-legend .ramp i {
+  display: block;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* 閉館圖例 */
+.heat-legend .closed-key {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--line) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+/* 資料來源與補充說明 */
+.heatmap-panel p.small {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* 手機版排版 */
+@media (max-width: 400px) {
+
+  .heatmap-panel {
+    padding: 12px;
+  }
+
+  .heatmap-panel h3 {
+    font-size: 15px;
+  }
+
+  /* 手機改用 1 小時一格，格子比較寬、比較好點 */
+  .heat.h30,
+  .heat-axis.h30 {
+    display: none;
+  }
+
+  .heat.h60 {
+    display: grid;
+  }
+
+  .heat-axis.h60 {
+    display: grid;
+  }
+
+  .heat .c {
+    height: 22px;
+  }
+
+  .heat-legend {
+    font-size: 11px;
+    gap: 5px;
+  }
+}
+.sheet-in .ex-head .btn{flex:none;width:auto}

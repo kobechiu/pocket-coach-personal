@@ -1,17 +1,30 @@
 # 口袋教練 Pocket Coach
 
-今天練什麼、器材被占用換什麼、下次加多少。
+菜單我排，重量我記，你只管練。
 
-手機優先的重訓網頁：點肌肉圖選部位（附系統建議），產生附動畫示意圖的課表；器材有人在用時一鍵換動作；每組回報「太輕／剛好／太重」，自動調整下一組和下次的重量。程式設計期末專題。
+手機優先的重訓網頁。程式主要由 Claude（Claude Code）依我的指令撰寫與修改，部分功能的初版由程式設計課的小組組員完成。
+
+**線上版：<https://kobechiu.github.io/pocket-coach-personal/>**（可以加到手機主畫面，離線也能記錄）
+
+## 功能
+
+- **問卷**：地點、經驗、頻率、時間、目標、力量、性別、年齡、身高體重，約 1 分鐘。
+- **今天練哪裡**：點肌肉圖選部位，依恢復狀態和每週頻率給建議。
+- **課表**：依時間排好動作、組數、次數和起始重量，每個動作有動畫示意圖和要點。
+- **換動作**：器材有人在用時一鍵換成練同一部位的動作。
+- **重量建議**：每組回報「輕／剛好／重」，自動調整下一組和下次的重量。
+- **台大健身中心人數**：即時人數、每週熱度圖，以及「現在去，還是晚點去？」。
+- **地點**：選台大時，機器的建議重量會對齊現場配重片上的數字（例如腿伸屈機 5、12、19…），不會建議機器上沒有的重量。
+- **備份與搬家**：訓練紀錄匯出成檔案，換手機時再匯入。
 
 ## 整體怎麼運作
 
-專案分成兩個 repo：**gym-crowd** 負責收集台大健身中心人數，**pocket-coach**（這裡）是使用者看到的網頁。兩邊只透過「資料檔」連在一起，網頁不需要後端伺服器。
+專案分成兩個 repo：**gym-crowd** 負責收集台大健身中心人數，**pocket-coach-personal**（這裡）是使用者看到的網頁。兩邊只透過「資料檔」連在一起，網頁不需要後端伺服器。
 
 ```mermaid
 flowchart TD
     subgraph 收集["① 資料收集（gym-crowd repo，自動執行）"]
-        A["cron-job.org<br>每 10 分鐘叫一次"] --> B["GitHub Actions<br>collect.yml"]
+        A["Mac 排程（launchd）<br>每 10 分鐘執行一次"] --> B["collector/run_mac.sh"]
         B --> C["collector/collect.py<br>抓臺大體育室場地租借系統的人數"]
         C --> D[("data/2026-MM.csv<br>每筆歷史紀錄")]
         C --> E[("data/latest.json<br>最新一筆")]
@@ -19,12 +32,12 @@ flowchart TD
 
     subgraph 分析["② 資料分析（gym-crowd repo）"]
         D --> F["analysis/clean.py<br>標成 正常／閉館／異常／缺值"]
-        F --> G[("data/weekly_avg.json<br>每週各時段平均（#5 製作中）")]
+        F --> G[("data/weekly_avg.json<br>每週各時段平均人數")]
     end
 
-    subgraph 網頁["③ 口袋教練網頁（pocket-coach repo，GitHub Pages）"]
-        H["index.html + style.css + app.js"]
-        H --> I["首頁：即時人數卡片（#3）<br>時段熱度圖、何時人少（#5）"]
+    subgraph 網頁["③ 口袋教練網頁（這個 repo，GitHub Pages）"]
+        H["index.html + style.css + logic.js + app.js"]
+        H --> I["首頁：即時人數卡片<br>熱度圖、現在去還是晚點去"]
         H --> J["選部位 → 產生課表 → 訓練中換動作、回報重量"]
         J --> K[("手機瀏覽器 localStorage<br>訓練紀錄、個人設定")]
     end
@@ -36,46 +49,31 @@ flowchart TD
 
 **一句話：** 機器每 10 分鐘把人數存成檔案 → 網頁打開時去讀那個檔案 → 顯示給使用者看。訓練紀錄只存在使用者自己的手機，不會上傳。
 
-## 我們怎麼一起改
+## 重量建議的依據
 
-```mermaid
-flowchart LR
-    A["在 GitHub 認領 issue"] --> B["開新分支<br>例：issue-3-crowd"]
-    B --> C["修改程式<br>本機打開網頁測試"]
-    C --> D["commit + push"]
-    D --> E["開 Pull Request<br>寫上 closes #3"]
-    E --> F{"組員看過<br>沒問題？"}
-    F -- 要修改 --> C
-    F -- 可以 --> G["合併到 main"]
-    G --> H["GitHub Pages 自動更新<br>線上版就看得到"]
-```
+起始重量＝動作的中等起始重量 × 力量自評 × 性別 × 年齡，再依體重微調，最後捨入到器材的加重單位。之後每組依回報調整。
 
-| 誰 | 負責的 issue | 內容 |
-|---|---|---|
-| 邱詩蘋 | #1、#2、#6，#5 的資料端 | 人數收集、資料品質、產生 weekly_avg.json |
-| 王宥羚 | #3、#7，#5 的網頁端 | 網頁讀即時人數、畫熱度圖 |
-| 王紹恩 | #4、#8 | 見各 issue |
-| 邱耀陞 | #9、#10 | 見各 issue |
-| 待定 | #11 | 期末報告統整 |
+- **性別**：女性上半身力量約為男性的 52%、下半身約 66%（Miller et al., 1993, *Eur J Appl Physiol*）。係數取上半身 0.55、下半身 0.7；不想回答用中間值。
+- **年齡**：50 歲以後肌力每年約降 1.5–5%（Keller & Engelhardt, 2014, *Muscles Ligaments Tendons J*），取保守值：50–64 歲 ×0.9、65 歲以上 ×0.75。
+- **組數、次數、休息**：依 ACSM 阻力訓練建議（2009 立場聲明）。
+- **依感覺調整重量**：參考用「還能再做幾下」（RIR）自評強度的做法（Zourdos et al., 2016；Helms et al., 2016），簡化成輕／剛好／重三種回報。
 
-詳細的做法與完成條件寫在每個 [issue](https://github.com/kobechiu/pocket-coach/issues) 裡。
-
-## 線上版
-
-GitHub Pages 開啟後的網址：`https://kobechiu.github.io/pocket-coach/`
+各動作的「中等起始重量」是我們自己估的，不是文獻數字；所有建議都只是一般原則，不是醫療建議。
 
 ## 文件
 
-- 期末專案企劃書（11/24 繳交）：[內容](docs/proposal.md)｜[Word 檔](docs/proposal.docx)｜[PDF](docs/proposal.pdf)
+- 專案企劃書：[內容](docs/proposal.md)｜[PDF](docs/proposal.pdf)
+- [進度與待辦](docs/進度與待辦.md)
+- [台大健身中心器材實地調查](docs/equipment-survey.md)
+- [人數卡片與熱度圖的畫面示意](docs/mockups/)
 
-修改企劃書時，`proposal.md` 是原稿；改完記得同步更新 Word 檔與 PDF。
 
 ## 在自己電腦上跑
 
 不需要安裝任何套件，只要有 Python（macOS 內建）：
 
 ```bash
-cd pocket-coach
+cd pocket-coach-personal
 python3 -m http.server 8000
 ```
 
@@ -91,8 +89,8 @@ python3 -m http.server 8000
 | `style.css` | 所有樣式；最上面的 `:root` 是顏色與字型設定（淺色、深色各一組） | 介面 |
 | `logic.js` | 重量建議、起始重量與恢復狀態的純計算規則 | 計算規則 |
 | `test/` | 自動測試（在專案資料夾執行 `node --test`） | 測試 |
-| `app.js` | 所有程式。依區塊分段，搜尋註解標題就能找到 | 見下表 |
-| `sw.js`、`manifest.webmanifest`、`icons/` | 離線使用與加到主畫面（PWA）。**改版時把 `sw.js` 的 `VERSION` 加一** | 介面 |
+| `app.js` | 其餘程式。依區塊分段，搜尋註解標題就能找到 | 見下表 |
+| `sw.js`、`manifest.webmanifest` | 離線使用與加到主畫面。**改了網頁檔案要把 `sw.js` 的版本加一** | 發布 |
 
 `app.js` 的主要區塊：
 
@@ -100,34 +98,14 @@ python3 -m http.server 8000
 |---|---|
 | `動作資料` | 55 個動作：名稱、肌群、器材、難度、起始重量、動作要點。**校對動作資料改這裡** |
 | `示意圖` | 每個動作模式的起始／結束姿勢座標，以及繪製方式 |
-| `台大健身中心人數` | 首頁的即時人數（`latest.json`）、每週各時段熱度圖與「何時人少」（`weekly_avg.json`） |
-| `計算` | 恢復狀態、起始重量、課表產生、換動作、下次重量建議的規則 |
-| `畫面` | 問卷、首頁、課表、訓練中、紀錄、我的 |
+| `開放時間與「現在去，還是晚點去？」` | 開放時間、何時去人比較少 |
+| `台大健身中心即時人數`、`每週人數熱度圖` | 讀 gym-crowd 的資料檔，畫人數卡片和熱度圖 |
+| `計算` | 恢復狀態、課表產生、換動作；重量公式在 `logic.js` |
+| `畫面` | 問卷、首頁、課表、訓練中、紀錄、設定、備份與搬家 |
 | `事件` | 按鈕點擊後做什麼 |
-
-## 組員怎麼一起改
-
-1. 接受 repo 的協作邀請（email 或 GitHub 通知）。
-2. 下載專案：
-   ```bash
-   git clone https://github.com/kobechiu/pocket-coach.git
-   ```
-3. 每次要改東西，先開一個自己的分支：
-   ```bash
-   git switch -c 你的名字/要改的事
-   ```
-4. 改完、在本機確認沒問題後：
-   ```bash
-   git add -A
-   git commit -m "說明改了什麼"
-   git push -u origin HEAD
-   ```
-5. 到 GitHub 網頁按 **Compare & pull request** 開 PR，請另一位組員看過再按 Merge。合併到 `main` 後，線上版約 1 分鐘內自動更新。
-
-開始改之前先 `git switch main && git pull`，拿到大家最新的版本，可以減少衝突。
 
 ## 注意
 
 - 紀錄存在使用者手機的瀏覽器裡（localStorage），換手機或清除瀏覽器資料就會不見。
 - 動作提示、起始重量與示意圖都是一般原則，正式使用前要請懂重訓的人校對。
-- 台大健身中心人數來自另一個 repo [`gym-crowd`](https://github.com/kobechiu/gym-crowd) 的收集程式；網頁之後可以改成直接讀取它的 `data/latest.json`。
+- 台大健身中心人數來自另一個 repo [`gym-crowd`](https://github.com/kobechiu/gym-crowd) 的收集程式，網頁直接讀它的 `data/latest.json` 和 `data/weekly_avg.json`；收集中斷時卡片會標示資料可能過舊。
